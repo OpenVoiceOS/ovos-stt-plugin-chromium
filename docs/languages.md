@@ -19,7 +19,7 @@ The plugin uses the first value that exists:
 
 The plugin reads values 2 and 3 one time, when it loads. The OVOS plugin manager normalizes that tag before the plugin sends it. Thus the tag that the service gets can differ from the text in your configuration.
 
-`ovos-dinkum-listener` gives a language with each call, so value 1 applies there. That language is the one of the listener, or one that an audio transformer detects.
+`ovos-dinkum-listener` gives a language with each call, so value 1 applies there. For a spoken command, that language is the one of the listener, or one that an audio transformer detects. For a `recognizer_loop:b64_transcribe` or `recognizer_loop:b64_audio` bus message, it is the `lang` of the message, or the language of the listener when the message has none.
 
 The listener compares only the primary language of a detected code, for example `es` in `es-ES`. It uses the detected code when that language is in `secondary_langs` and is not the language of the global `lang`. For any other detected code, it uses the global `lang`.
 
