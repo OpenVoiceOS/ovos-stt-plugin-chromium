@@ -11,7 +11,7 @@ An OpenVoiceOS speech-to-text plugin. It sends FLAC audio to the Google speech A
 | `pyproject.toml` | Metadata, dependencies and the two entry points (`opm.stt`, `opm.stt.config`). |
 | `readme.md`, `docs/` | User documentation. |
 | `docs/check_examples.py` | Compares the documentation with the source. |
-| `.github/workflows/` | Calls to the shared workflows of `OpenVoiceOS/gh-automations`. |
+| `.github/workflows/` | Calls to the shared workflows of `OpenVoiceOS/gh-automations`. `conventional-label.yml` is the exception: it runs `bcoe/conventional-release-labels`. |
 
 ## Checks
 

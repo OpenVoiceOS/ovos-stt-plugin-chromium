@@ -9,7 +9,7 @@ see: docs/index.md
 
 This [OpenVoiceOS](https://github.com/OpenVoiceOS) speech-to-text plugin sends your audio to the Google speech API that the Chrome browser uses. It returns the transcript.
 
-The plugin needs an internet connection, and your audio goes to Google. The source holds a default API key. A comment in the source says that Google does not issue keys for [this API](http://www.chromium.org/developers/how-tos/api-keys). Nothing guarantees that the default key keeps working.
+The plugin needs an internet connection, and your audio goes to Google. The source holds a default API key. A comment in the source says that Google does not issue keys for [this API](https://web.archive.org/web/20160309230031/http://www.chromium.org/developers/how-tos/api-keys). Nothing guarantees that the default key keeps working.
 
 ## Install
 

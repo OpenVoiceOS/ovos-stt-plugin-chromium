@@ -99,6 +99,17 @@ meta = {k.value: v.value for k, v in zip(meta.keys, meta.values)
 fields = dict(rows(languages, "| Field | Value |"))
 check("meta.priority", fields["meta.priority"], json.dumps(meta["priority"]))
 check("meta.offline", fields["meta.offline"], json.dumps(meta["offline"]))
+entry_node = next(n for n in ast.walk(tree) if isinstance(n, ast.Dict)
+                  and any(isinstance(k, ast.Constant) and k.value == "pfilter"
+                          for k in n.keys))
+entry_values = {k.value: v for k, v in zip(entry_node.keys, entry_node.values)}
+check("configuration entry fields", sorted(fields),
+      sorted([k for k in entry_values if k != "meta"]
+             + [f"meta.{k.value}" for k in entry_values["meta"].keys]))
+check("pfilter", fields["pfilter"], json.dumps(entry_values["pfilter"].value))
+example = re.search(r"`meta\.display_name` \|.*for example `([^`]+)`",
+                    languages)[1]
+check("display_name example is in the source", example in names.values(), True)
 
 # language table and counts
 lang_rows = rows(languages, "| Language | Code | In the list |")
