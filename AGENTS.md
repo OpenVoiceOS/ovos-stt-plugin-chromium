@@ -32,7 +32,7 @@ python3 docs/check_examples.py
 
 ## Rules
 
-- `pyproject.toml` names `readme.md` as the package readme. A rename of that file breaks the build.
+- `pyproject.toml` names `readme.md` as the package readme. If you rename that file and not the `readme` key, setuptools only warns, and the package has an empty description.
 - Do not edit `version.py`. The `release_workflow.yml` and `publish_stable.yml` workflows change it.
 - `repo-health.yml` looks for `README.md`, so it reports this readme as missing.
 - `license_check.yml` and `pip_audit.yml` check the licenses and the known vulnerabilities of the dependencies.
