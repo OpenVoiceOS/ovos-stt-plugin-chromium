@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1a10](https://github.com/OpenVoiceOS/ovos-stt-plugin-chromium/tree/0.1.1a10) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-chromium/compare/0.1.1a9...0.1.1a10)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#27](https://github.com/OpenVoiceOS/ovos-stt-plugin-chromium/pull/27) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.1a9](https://github.com/OpenVoiceOS/ovos-stt-plugin-chromium/tree/0.1.1a9) (2026-09-26)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-chromium/compare/0.1.1a8...0.1.1a9)
