@@ -1,56 +1,84 @@
-## Description
+# OVOS Chromium STT plugin
+<!-- agent-hint
+covers: what the plugin does, install, configuration and one Python example
+source: ovos_stt_plugin_chromium/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-This is an STT plugin for OpenVoiceOS. It uses the speech recognition API of the Google Chrome browser.
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) speech-to-text plugin sends your audio to the Google speech API that the Chrome browser uses. It returns the transcript.
 
-The plugin ships with a bundled API key. Google stopped issuing new keys for this API ([announcement](http://www.chromium.org/developers/how-tos/api-keys)), but the bundled key still works, most likely because it is [also used inside Chromium itself](https://stackoverflow.com/questions/26485531/google-speech-api-v2).
-
-A list of supported languages is in [this Stack Overflow comment](https://stackoverflow.com/questions/14257598/what-are-language-codes-in-chromes-implementation-of-the-html5-speech-recogniti/14302134#14302134).
-
-This is the same speech recognition service as the "google" module in mycroft-core. That module is supported in mycroft-core but cannot be used there, because mycroft-core cannot obtain new API keys. A [pull request to fix this](https://github.com/MycroftAI/mycroft-core/pull/1493) was proposed and blocked.
-
-Using this plugin removes the need for a backend proxy, so latency is lower and you get more configuration options. Accuracy stays the same, since this is the same speech recognition service used by [Mycroft Selene](https://github.com/MycroftAI/selene-backend/blob/6f2de64f3bce70da2d82bdf5534338f5e7d3f9c3/api/public/public_api/endpoints/google_stt.py#L92).
+The plugin needs an internet connection, and your audio goes to Google. The source holds a default API key. A comment in the source says that Google does not issue keys for [this API](https://web.archive.org/web/20160309230031/http://www.chromium.org/developers/how-tos/api-keys). Nothing guarantees that the default key keeps working.
 
 ## Install
 
 ```bash
-pip install ovos-stt-plugin-chromium
+uv pip install --prerelease=allow "ovos-stt-plugin-chromium==0.1.1a9"
 ```
+
+`0.1.1a9` is a prerelease, so the command uses `--prerelease=allow`. PyPI also holds a `0.1.2` release that is older than this code. Its version number is higher, so an install without the pin gets that release.
+
+Install the package in the environment that runs the OVOS listener, then restart the listener.
+
+The plugin also needs these:
+
+- The `flac` command line encoder on `PATH`. The OVOS plugin manager runs it to encode the audio.
+- `ovos-plugin-manager` 2.1.1 or later, below 3.0.0.
 
 ## Configuration
 
-By default, the plugin uses the global language set in your OVOS configuration.
+Set this in `mycroft.conf`:
 
 ```json
-  "stt": {
-    "module": "ovos-stt-plugin-chromium"
-  }
-```
-
-### Advanced configuration
-
-```json
+{
   "stt": {
     "module": "ovos-stt-plugin-chromium",
     "ovos-stt-plugin-chromium": {
-        "lang": "en-US",
-        "pfilter": false,
-        "debug": false
+      "pfilter": false,
+      "debug": false
     }
   }
+}
 ```
 
-- `lang` — overrides the global language. Use a code from the supported languages list.
-- `pfilter` — profanity filter. When `true`, the plugin censors profanity, showing only the first character and replacing the rest with asterisks, for example `f***`.
-- `debug` — when `true`, logs the confidence score and alternative transcriptions.
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `lang` | the global `lang` | The language of a call that gives no language. |
+| `key` | a key in the source | The API key that goes with each request. |
+| `pfilter` | `false` | Profanity filter. The plugin sends the value to the service as `pFilter`. |
+| `debug` | `false` | When `true`, the plugin writes the alternatives from the service to the debug log. |
 
-## Docker
+`ovos-dinkum-listener` gives a language with each call, so the `lang` key of the plugin section does not change the language there. Set the global `lang`. See [Languages](docs/languages.md).
 
-You can run this plugin behind [ovos-stt-http-server](https://github.com/OpenVoiceOS/ovos-stt-http-server) to expose it as an HTTP STT server, without needing device pairing.
+## Example
 
-```bash
-docker run -p 8080:8080 ghcr.io/openvoiceos/google-stt-proxy:master
+Transcribe a WAV file from Python:
+
+```python
+from ovos_plugin_manager.utils.audio import AudioData
+from ovos_stt_plugin_chromium import ChromiumSTT
+
+stt = ChromiumSTT(config={"lang": "en-US"})
+audio = AudioData.from_file("speech.wav")
+print(stt.execute(audio))
 ```
 
-Public instances of [ovos-stt-http-server](https://github.com/OpenVoiceOS/ovos-stt-http-server) that run this plugin:
+`execute` returns the transcript with the highest confidence. It returns an empty string when the service gives no transcript.
 
-- [https://stt.smartgic.io/chromium](https://stt.smartgic.io/chromium/status), hosted by [@goldyfruit](https://github.com/goldyfruit)
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [Languages](docs/languages.md) | How the plugin selects a language, and which codes it lists. |
+| [Python and HTTP use](docs/python.md) | The methods, their return values, errors, and use behind an HTTP server. |
+| [OVOS technical manual: STT plugins reference](https://openvoiceos.github.io/beta-technical-manual/stt-plugins-reference/) | This plugin next to the other OVOS speech-to-text plugins. |
+
+## Credits
+
+- The language table comes from [a Stack Overflow answer](https://stackoverflow.com/questions/14257598/what-are-language-codes-in-chromes-implementation-of-the-html5-speech-recogniti/14302134#14302134).
+- The default key comes from [a commit of speech_recognition](https://github.com/Uberi/speech_recognition/commit/633c2cf54466a748d1db6ad0715c8cbdb27dbb09) by Uberi.
+
+## License
+
+[Apache-2.0](LICENSE)
